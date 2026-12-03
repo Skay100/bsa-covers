@@ -1,0 +1,24 @@
+# Rebuilds index.json whenever covers or ribbons change, so the extension knows which files exist.
+name: Update index.json
+on:
+  push:
+    branches: [main]
+    paths: ['covers/**', 'ribbons/**', 'make-index.js']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node make-index.js
+      - name: Commit index.json if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add index.json
+          git diff --cached --quiet || (git commit -m "Update index.json" && git push)
